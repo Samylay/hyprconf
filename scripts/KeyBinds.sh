@@ -10,19 +10,17 @@ if pidof rofi > /dev/null; then
   pkill rofi
 fi
 
-# Define the config files
-KEYBINDS_CONF="$HOME/.config/hypr/configs/Keybinds.conf"
-USER_KEYBINDS_CONF="$HOME/.config/hypr/UserConfigs/UserKeybinds.conf"
-LAPTOP_CONF="$HOME/.config/hypr/UserConfigs/Laptop.conf"
+# Define the config files (Lua since Hyprland 0.55)
+KEYBINDS_FILES=(
+    "$HOME/.config/hypr/configs/Keybinds.lua"
+    "$HOME/.config/hypr/UserConfigs/UserKeybinds.lua"
+    "$HOME/.config/hypr/UserConfigs/Laptops.lua"
+)
 
-# Combine the contents of the keybinds files and filter for keybinds
-KEYBINDS=$(cat "$KEYBINDS_CONF" "$USER_KEYBINDS_CONF" | grep -E '^(bind|bindl|binde|bindm)')
-
-# Check if Laptop.conf exists and add its keybinds if present
-if [[ -f "$LAPTOP_CONF" ]]; then
-    LAPTOP_BINDS=$(grep -E '^(bind|bindl|binde|bindm)' "$LAPTOP_CONF")
-    KEYBINDS+=$'\n'"$LAPTOP_BINDS"
-fi
+# Keep the hl.bind lines and make them readable: mainMod .. " + Q" -> SUPER + Q
+KEYBINDS=$(cat "${KEYBINDS_FILES[@]}" 2>/dev/null | grep -E '^\s*hl\.bind\(' \
+    | sed -E -e 's/^\s*hl\.bind\(//' -e 's/mainMod \.\. "/"SUPER/' -e 's/^"([^"]*)", /\1  →  /' \
+              -e 's/(scriptsDir|UserScripts) \.\. "\/?//g' -e 's/hl\.dsp\.//')
 
 # check for any keybinds to display
 if [[ -z "$KEYBINDS" ]]; then

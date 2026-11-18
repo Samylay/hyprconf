@@ -24,7 +24,7 @@ if [[ -n "$chosen_file" ]]; then
     # Find the full path of the chosen file
     full_path="$animations_dir/$chosen_file.conf"
     
-    cp "$full_path" "$UserConfigs/UserAnimations.conf"
+    "$SCRIPTSDIR/AnimPresetToLua.sh" "$full_path" > "$UserConfigs/UserAnimations.lua"
     
     notify-send -u low -i "$iDIR/ja.png" "$chosen_file" "Hyprland Animation Loaded"
 else

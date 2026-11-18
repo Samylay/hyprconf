@@ -19,4 +19,3 @@ hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("pypr zoom")) -- Toggle Desktop Zoom
 hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd(UserScripts .. "/ZshChangeTheme.sh")) -- Change oh-my-zsh theme
 hl.bind("ALT_L + SHIFT_L", hl.dsp.exec_cmd(scriptsDir .. "/SwitchKeyboardLayout.sh"), { non_consuming = true }) -- Change keyboard layout
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("env MOZ_MARIONETTE=1 firefox"))
-hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "m+1" }))

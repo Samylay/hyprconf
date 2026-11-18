@@ -13,7 +13,18 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd(scriptsDir .. "/KillActiveProcess.sh"))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float())
-hl.bind(mainMod .. " + ALT + F", hl.dsp.exec_cmd("hyprctl dispatch workspaceopt allfloat"))
+-- Toggle floating for every window on the active workspace (replaces the removed
+-- `workspaceopt allfloat`): float all if any is tiled, otherwise tile all.
+hl.bind(mainMod .. " + ALT + F", function()
+    local windows = hl.get_workspace_windows(hl.get_active_workspace())
+    local anyTiled = false
+    for _, w in ipairs(windows) do
+        if not w.floating then anyTiled = true end
+    end
+    for _, w in ipairs(windows) do
+        hl.dispatch(hl.dsp.window.float({ window = "address:" .. w.address, action = anyTiled and "set" or "unset" }))
+    end
+end)
 hl.bind("CTRL + ALT + L", hl.dsp.exec_cmd(scriptsDir .. "/LockScreen.sh")) -- screen lock
 hl.bind("CTRL + ALT + P", hl.dsp.exec_cmd(scriptsDir .. "/Wlogout.sh")) -- power menu
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd(scriptsDir .. "/KeyHints.sh")) -- help file
@@ -30,7 +41,7 @@ hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd(UserScripts .. "/RofiBeats.sh
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(UserScripts .. "/WallpaperSelect.sh")) -- Select wallpaper to apply
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(UserScripts .. "/WallpaperEffects.sh")) -- Wallpaper Effects by imagemagick
 hl.bind("CTRL + ALT + W", hl.dsp.exec_cmd(UserScripts .. "/WallpaperRandom.sh")) -- Random wallpapers
-hl.bind(mainMod .. " + ALT + O", hl.dsp.exec_cmd("hyprctl setprop active opaque toggle")) -- disable opacity on active window
+hl.bind(mainMod .. " + ALT + O", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" })) -- disable opacity on active window
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(scriptsDir .. "/KeyBinds.sh")) -- search keybinds via rofi
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(scriptsDir .. "/Animations.sh")) -- hyprland animations menu
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar")) -- Toggle hide/show waybar
@@ -42,16 +53,31 @@ hl.bind(mainMod .. " + SHIFT + I", hl.dsp.layout("togglesplit")) -- only works o
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
 hl.bind(mainMod .. " + CTRL + D", hl.dsp.layout("removemaster"))
 hl.bind(mainMod .. " + I", hl.dsp.layout("addmaster"))
-hl.bind(mainMod .. " + J", hl.dsp.layout("cyclenext"))
-hl.bind(mainMod .. " + K", hl.dsp.layout("cycleprev"))
+-- J/K cycle windows: layout messages on master, plain focus cycling on dwindle
+hl.bind(mainMod .. " + J", function()
+    if hl.get_config("general.layout") == "master" then
+        hl.dispatch(hl.dsp.layout("cyclenext"))
+    else
+        hl.dispatch(hl.dsp.window.cycle_next())
+    end
+end)
+hl.bind(mainMod .. " + K", function()
+    if hl.get_config("general.layout") == "master" then
+        hl.dispatch(hl.dsp.layout("cycleprev"))
+    else
+        hl.dispatch(hl.dsp.window.cycle_next({ next = false }))
+    end
+end)
 hl.bind(mainMod .. " + CTRL + Return", hl.dsp.layout("swapwithmaster"))
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("hyprctl dispatch splitratio 0.3"))
+hl.bind(mainMod .. " + M", hl.dsp.layout("splitratio 0.3"))
 
 -- Groups
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle()) -- toggle group
 hl.bind(mainMod .. " + CTRL + tab", hl.dsp.group.next()) -- change focus to another window in group
-hl.bind("ALT + tab", hl.dsp.window.cycle_next())
-hl.bind("ALT + tab", hl.dsp.window.bring_to_top())
+hl.bind("ALT + tab", function()
+    hl.dispatch(hl.dsp.window.cycle_next())
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
+end)
 
 -- Media / hardware keys
 hl.bind("xf86audioraisevolume", hl.dsp.exec_cmd(scriptsDir .. "/Volume.sh --inc"), { repeating = true, locked = true }) -- volume up

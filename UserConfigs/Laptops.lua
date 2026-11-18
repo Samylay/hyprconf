@@ -25,10 +25,3 @@ hl.device({
     name = Touchpad_Device,
     enabled = TOUCHPAD_ENABLED,
 })
-
-hl.config({
-    input = {
-        kb_layout = "us",
-        kb_variant = "intl",
-    },
-})

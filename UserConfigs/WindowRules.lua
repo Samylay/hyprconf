@@ -59,8 +59,6 @@ rule({ match = { class = "^([Ff]erdium)$" }, center = true })
 rule({ match = { title = "^(Picture-in-Picture)$" }, move = { "monitor_w * 0.72", "monitor_h * 0.07" } })
 
 -- Idle inhibit
-rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
-rule({ match = { title = ".*" }, idle_inhibit = "fullscreen" })
 rule({ match = { fullscreen = true }, idle_inhibit = "fullscreen" })
 
 -- Workspace assignment

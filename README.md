@@ -35,7 +35,7 @@ Put your wallpapers in `~/Pictures/wallpapers/`.
 
 ### 4. Configure your monitors
 
-Edit `monitors.conf` and `UserConfigs/Monitors.conf` to match your display(s). Monitor names and resolutions will differ from mine — check yours with:
+Edit `monitors.lua` (or run nwg-displays) and `UserConfigs/Monitors.lua` to match your display(s). Monitor names and resolutions will differ from mine — check yours with:
 
 ```bash
 hyprctl monitors

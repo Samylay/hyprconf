@@ -1,7 +1,5 @@
 -- /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  #
 -- Migrated from hyprland.conf (hyprlang) to Lua for Hyprland 0.55+.
--- The old .conf files are kept alongside as a rollback: delete/rename this
--- file and Hyprland falls back to hyprland.conf (until 0.57).
 -- always refer to Hyprland wiki: https://wiki.hypr.land/
 
 local home = os.getenv("HOME")
@@ -28,10 +26,3 @@ require("UserConfigs.UserAnimations")  -- Animations
 require("UserConfigs.UserKeybinds")    -- your own keybinds
 require("UserConfigs.UserSettings")    -- Main Hyprland Settings
 require("UserConfigs.WorkspaceRules")  -- Hyprland workspaces
-
-hl.config({
-    input = {
-        kb_layout = "us",
-        kb_options = "compose:ralt",
-    },
-})
